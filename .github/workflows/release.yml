@@ -192,6 +192,17 @@ jobs:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           VERSION: ${{ inputs.version }}
 
+      - name: Draft the GitHub release
+        run: |
+          notes=""
+          if ! git diff --quiet HEAD^ HEAD -- images.json; then
+            notes="This release changes simulation images, which triggers a full rebuild of the histories that use them."
+          fi
+          gh release create "v$VERSION" --verify-tag --draft --title "Release v$VERSION" --notes "$notes" --generate-notes
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          VERSION: ${{ inputs.version }}
+
       - name: Publish to npm
         if: inputs.npm
         run: npm publish --provenance --access public
