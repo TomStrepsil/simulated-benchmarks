@@ -1,0 +1,80 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Lint, typecheck, test and bundle
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          package-manager-cache: false
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Test
+        run: npm test
+
+      - name: Build the package
+        run: npm run build
+
+      - name: Check the image's bundled worker is up to date
+        run: |
+          npm run bundle
+          git diff --exit-code -- image/worker.mjs
+
+  repeats:
+    name: Repeat exactly on ${{ matrix.runtime }}, ${{ matrix.arch }}
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        runtime: [node@22, node@24, node@26, bun, deno, quickjs, spidermonkey, workerd]
+        arch: [x64, arm64]
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          package-manager-cache: false
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      # Builds the runtime's image from this branch's build context, unless the release pinned one built from it, then checks the e2e fixture's
+      # scenarios and simulates them many times over, 4 at a time, each of which must give one cost. On Node, whose image has V8's symbols, it
+      # also checks that V8 leaves no work of its own for the measured run. One file at a time, so the image is built once.
+      - name: Simulate the fixture's scenarios repeatedly
+        run: npx vitest run --no-file-parallelism test/repeats.test.ts test/settled.test.ts test/sweeping.test.ts
+        env:
+          SIMULATED_BENCHMARKS_RUNTIME: ${{ matrix.runtime }}

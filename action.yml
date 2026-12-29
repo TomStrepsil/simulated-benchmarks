@@ -1,0 +1,152 @@
+name: Simulated benchmark history
+description: Charts a JavaScript package's benchmarks at every commit, simulated under valgrind so points repeat across runners.
+author: TomStrepsil
+branding:
+  icon: activity
+  color: green
+
+inputs:
+  harness:
+    description: The harness directory, which has its own package.json, relative to the repository's root.
+    default: benchmarks
+  entry:
+    description: The harness's entry module, relative to the harness directory as it is after its build.
+    default: index.ts
+  package:
+    description: The measured package's name. Empty for the name in the repository's package.json.
+    default: ""
+  harness-build:
+    description: A shell command that builds the harness, run in its copy. Empty for its build script, if it has one.
+    default: ""
+  prepare:
+    description: A shell command, run in each commit's checkout, that writes one installable package tarball into $SIMULATED_BENCHMARKS_PACK_DESTINATION. Empty to install with the lockfile's package manager and pack.
+    default: ""
+  runtimes:
+    description: >-
+      The runtimes to simulate on, of node, deno, bun, workerd, spidermonkey (the SpiderMonkey shell) and quickjs (QuickJS-ng), separated by spaces or commas,
+      each with any version after @, such as "node deno@2.9.9". A line, such as node@24, runs its prebuilt image; any other exact version, such as node@25.9.0,
+      is built on the runner and cached; no version runs the line the release pins as the runtime's default. Each runtime has a history and a page of its own,
+      the first's at index.html. Node's version is also the one set up on the runner, which installs and packs each commit, whether or not Node is simulated.
+    default: node
+  arch:
+    description: The architecture to simulate on, arm64 or x64, which must be the runner's.
+    default: arm64
+  branch:
+    description: The branch whose first-parent history is measured.
+    default: ${{ github.event.repository.default_branch || github.ref_name }}
+  since:
+    description: The oldest commit to measure. Empty for the first.
+    default: ""
+  records-branch:
+    description: The branch the records and the page are published to.
+    default: gh-pages
+  records-directory:
+    description: The directory on the records branch holding the records and the page.
+    default: performance
+  retry-failed:
+    description: Simulates again each commit whose simulation failed, and each with a scenario whose simulation failed.
+    default: "false"
+  jobs:
+    description: Simulations to run at once. Empty for one a CPU.
+    default: ""
+  check-timeout:
+    description: Seconds each scenario's untimed setup, run and check may take before it is an invalid gap.
+    default: "10"
+  budget:
+    description: Minutes after which no more commits are started, leaving them for a later run. Keep it below the job's timeout, which is 360 minutes at most.
+    default: "300"
+  title:
+    description: The page's title.
+    default: Performance history
+  release-tags:
+    description: The pattern of the tags that mark releases, which the page compares against.
+    default: v*
+  deploy:
+    description: Deploys the records branch to GitHub Pages. False to leave that to you, such as by publishing Pages from the records branch.
+    default: "true"
+  token:
+    description: A token that can push to the records branch.
+    default: ${{ github.token }}
+
+outputs:
+  page-url:
+    description: The address of the deployed site, when deployed. The page is in the records directory under it.
+    value: ${{ steps.deployment.outputs.page_url }}
+  pages:
+    description: A copy of the records branch as published, to deploy some other way.
+    value: ${{ steps.history.outputs.pages }}
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Node for the action
+      uses: actions/setup-node@v7
+      with:
+        node-version: "24"
+        package-manager-cache: false
+
+    - name: Find the simulation images
+      id: image
+      shell: bash
+      run: |
+        echo "action-node=$(command -v node)" >> "$GITHUB_OUTPUT"
+        node "$GITHUB_ACTION_PATH/src/cli.ts" image
+      env:
+        INPUT_RUNTIMES: ${{ inputs.runtimes }}
+        INPUT_ARCH: ${{ inputs.arch }}
+
+    - name: Set up the Node that installs and packs each commit
+      uses: actions/setup-node@v7
+      with:
+        node-version: ${{ steps.image.outputs.node }}
+        package-manager-cache: false
+
+    - name: Restore the images built on a runner
+      if: steps.image.outputs.cache-key != ''
+      uses: actions/cache/restore@v6
+      with:
+        path: ${{ steps.image.outputs.archive }}
+        key: ${{ steps.image.outputs.cache-key }}
+
+    - name: Simulate and publish
+      id: history
+      shell: bash
+      run: '"$ACTION_NODE" "$GITHUB_ACTION_PATH/src/cli.ts" history'
+      env:
+        ACTION_NODE: ${{ steps.image.outputs.action-node }}
+        INPUT_HARNESS: ${{ inputs.harness }}
+        INPUT_ENTRY: ${{ inputs.entry }}
+        INPUT_PACKAGE: ${{ inputs.package }}
+        INPUT_HARNESS_BUILD: ${{ inputs.harness-build }}
+        INPUT_PREPARE: ${{ inputs.prepare }}
+        INPUT_RUNTIMES: ${{ inputs.runtimes }}
+        INPUT_ARCH: ${{ inputs.arch }}
+        INPUT_BRANCH: ${{ inputs.branch }}
+        INPUT_SINCE: ${{ inputs.since }}
+        INPUT_RECORDS_BRANCH: ${{ inputs.records-branch }}
+        INPUT_RECORDS_DIRECTORY: ${{ inputs.records-directory }}
+        INPUT_RETRY_FAILED: ${{ inputs.retry-failed }}
+        INPUT_JOBS: ${{ inputs.jobs }}
+        INPUT_CHECK_TIMEOUT: ${{ inputs.check-timeout }}
+        INPUT_BUDGET: ${{ inputs.budget }}
+        INPUT_TITLE: ${{ inputs.title }}
+        INPUT_RELEASE_TAGS: ${{ inputs.release-tags }}
+        INPUT_TOKEN: ${{ inputs.token }}
+
+    - name: Cache the images built
+      if: always() && steps.history.outputs.image-built == 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: ${{ steps.image.outputs.archive }}
+        key: ${{ steps.image.outputs.cache-key }}
+
+    - name: Upload the page
+      if: always() && inputs.deploy == 'true' && steps.history.outputs.pages != ''
+      uses: actions/upload-pages-artifact@v5
+      with:
+        path: ${{ steps.history.outputs.pages }}
+
+    - name: Deploy the page
+      id: deployment
+      if: always() && inputs.deploy == 'true' && steps.history.outputs.pages != ''
+      uses: actions/deploy-pages@v5

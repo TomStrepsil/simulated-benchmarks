@@ -1,0 +1,12 @@
+{
+  "name": "SpiderMonkey",
+  "loading": "bundled",
+  "bundle": {
+    "conditions": [
+      "spidermonkey",
+      "browser"
+    ],
+    "platform": "neutral"
+  },
+  "excluded": "^moz_(arena_(malloc|calloc|realloc|memalign|free)|x(malloc|calloc|realloc|memalign))$"
+}

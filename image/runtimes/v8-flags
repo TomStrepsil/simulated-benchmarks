@@ -1,0 +1,16 @@
+--interpreted-frames-native-stack
+--allow-natives-syntax
+--expose-gc
+--hash-seed=1
+--random-seed=1
+--predictable
+--predictable-gc-schedule
+--no-concurrent-sweeping
+--no-minor-gc-task
+--max-old-space-size=4096
+--no-opt
+--always-sparkplug
+--no-maglev
+--liftoff-only
+--single-threaded
+--minor-ms

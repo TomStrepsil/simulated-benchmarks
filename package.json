@@ -1,0 +1,59 @@
+{
+  "name": "simulated-benchmarks",
+  "version": "0.0.0",
+  "description": "Deterministic performance history for JavaScript packages: benchmarks simulated under valgrind at every commit, charted on GitHub Pages",
+  "keywords": [
+    "benchmark",
+    "performance",
+    "valgrind",
+    "github-action"
+  ],
+  "license": "ISC",
+  "author": {
+    "name": "Tom Pereira",
+    "url": "https://github.com/TomStrepsil"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TomStrepsil/simulated-benchmarks.git"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    }
+  },
+  "bin": {
+    "simulated-benchmarks": "./lib/cli.js"
+  },
+  "files": [
+    "lib",
+    "!lib/**/*.test.*",
+    "images.json",
+    "image",
+    "page"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "bundle": "node scripts/bundle.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "prepublishOnly": "npm run build"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^24.19.5",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
+    "typescript": "~6.0.2",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2",
+    "yaml": "^2.9.1"
+  }
+}

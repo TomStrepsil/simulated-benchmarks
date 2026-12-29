@@ -1,0 +1,188 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: The version to release, such as 1.2.0. An image change needs a minor or major version.
+        type: string
+        required: true
+      npm:
+        description: Publish the npm package too, which needs an NPM_TOKEN secret or trusted publishing. The action doesn't need it.
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  matrix:
+    name: List the images
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          package-manager-cache: false
+
+      - name: List each runtime's lines and architectures
+        id: matrix
+        run: echo "matrix=$(node scripts/release.ts matrix)" >> "$GITHUB_OUTPUT"
+
+  image:
+    name: Image for ${{ matrix.runtime }} ${{ matrix.line }} on ${{ matrix.arch }}
+    needs: matrix
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: true
+      matrix: ${{ fromJSON(needs.matrix.outputs.matrix) }}
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          package-manager-cache: false
+
+      - name: Find the image pinned, if its build context is unchanged
+        id: pinned
+        run: |
+          node scripts/release.ts image "$RUNTIME" "$LINE" "$ARCH" > "$RUNNER_TEMP/image.json"
+          echo "digest=$(jq -r .digest "$RUNNER_TEMP/image.json")" >> "$GITHUB_OUTPUT"
+          echo "version=$(jq -r .version "$RUNNER_TEMP/image.json")" >> "$GITHUB_OUTPUT"
+          echo "context=$(jq -r .context "$RUNNER_TEMP/image.json")" >> "$GITHUB_OUTPUT"
+        env:
+          RUNTIME: ${{ matrix.runtime }}
+          LINE: ${{ matrix.line }}
+          ARCH: ${{ matrix.arch }}
+
+      - name: Log in to the GitHub container registry
+        if: steps.pinned.outputs.digest == ''
+        run: docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin <<< "$GH_TOKEN"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Build and push the image
+        if: steps.pinned.outputs.digest == ''
+        run: |
+          repository=$(jq -r .registry images.json)
+          docker buildx build image \
+            --build-arg "RUNTIME=$RUNTIME" \
+            --build-arg "RUNTIME_VERSION=$VERSION" \
+            --tag "$repository:$RUNTIME-$VERSION-$ARCH-${CONTEXT:0:16}" \
+            --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
+            --provenance=false \
+            --push \
+            --metadata-file "$RUNNER_TEMP/metadata.json"
+          jq --arg digest "$(jq -r '."containerimage.digest"' "$RUNNER_TEMP/metadata.json")" '.digest = $digest' "$RUNNER_TEMP/image.json" > "$RUNNER_TEMP/pushed.json"
+          mv "$RUNNER_TEMP/pushed.json" "$RUNNER_TEMP/image.json"
+        env:
+          RUNTIME: ${{ matrix.runtime }}
+          VERSION: ${{ steps.pinned.outputs.version }}
+          ARCH: ${{ matrix.arch }}
+          CONTEXT: ${{ steps.pinned.outputs.context }}
+
+      # An image is pinned only once its costs are seen to repeat, on the architecture it's for.
+      - name: Check the new image's costs repeat
+        if: steps.pinned.outputs.digest == ''
+        run: |
+          npm ci --no-audit --no-fund
+          SIMULATED_BENCHMARKS_IMAGE="$(jq -r .registry images.json)@$(jq -r .digest "$RUNNER_TEMP/image.json")" \
+            npx vitest run --no-file-parallelism test/repeats.test.ts test/settled.test.ts test/sweeping.test.ts
+
+      - name: Upload what to pin
+        uses: actions/upload-artifact@v7
+        with:
+          name: image-${{ matrix.runtime }}-${{ matrix.line }}-${{ matrix.arch }}
+          path: ${{ runner.temp }}/image.json
+
+  release:
+    name: Release v${{ inputs.version }}
+    needs: image
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: release
+    permissions:
+      contents: write
+      id-token: write
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          package-manager-cache: false
+          registry-url: https://registry.npmjs.org
+
+      - name: Download what to pin
+        uses: actions/download-artifact@v8
+        with:
+          pattern: image-*
+          path: ${{ runner.temp }}/images
+
+      - name: Pin the images
+        run: node scripts/release.ts pin "$RUNNER_TEMP/images" "$VERSION"
+        env:
+          VERSION: ${{ inputs.version }}
+
+      - name: Set the version
+        run: npm version "$VERSION" --no-git-tag-version
+        env:
+          VERSION: ${{ inputs.version }}
+
+      - name: Install, check and build
+        run: |
+          npm ci --no-audit --no-fund
+          npm run lint
+          npm run typecheck
+          npm test
+          npm run build
+          npm run bundle
+          git diff --exit-code -- image/worker.mjs
+
+      - name: Commit, tag and move the major tag
+        run: |
+          major="v${VERSION%%.*}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add images.json package.json package-lock.json
+          git commit --message "Release v$VERSION"
+          git tag "v$VERSION"
+          git tag --force "$major"
+          git push origin "HEAD:$GITHUB_REF_NAME" "refs/tags/v$VERSION"
+          git push --force origin "refs/tags/$major"
+        env:
+          VERSION: ${{ inputs.version }}
+
+      - name: Publish to npm
+        if: inputs.npm
+        run: npm publish --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

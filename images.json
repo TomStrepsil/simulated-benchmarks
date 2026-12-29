@@ -1,0 +1,75 @@
+{
+  "registry": "ghcr.io/tomstrepsil/simulated-benchmarks",
+  "runtimes": {
+    "node": {
+      "default": "26",
+      "lines": {
+        "22": {
+          "version": "22.24.0",
+          "digests": {},
+          "contexts": {}
+        },
+        "24": {
+          "version": "24.24.0",
+          "digests": {},
+          "contexts": {}
+        },
+        "26": {
+          "version": "26.15.1",
+          "digests": {},
+          "contexts": {}
+        }
+      }
+    },
+    "deno": {
+      "default": "2",
+      "lines": {
+        "2": {
+          "version": "2.9.9",
+          "digests": {},
+          "contexts": {}
+        }
+      }
+    },
+    "bun": {
+      "default": "1",
+      "lines": {
+        "1": {
+          "version": "1.5.0",
+          "digests": {},
+          "contexts": {}
+        }
+      }
+    },
+    "workerd": {
+      "default": "1",
+      "lines": {
+        "1": {
+          "version": "1.20261217.1",
+          "digests": {},
+          "contexts": {}
+        }
+      }
+    },
+    "spidermonkey": {
+      "default": "162",
+      "lines": {
+        "162": {
+          "version": "162.0",
+          "digests": {},
+          "contexts": {}
+        }
+      }
+    },
+    "quickjs": {
+      "default": "0",
+      "lines": {
+        "0": {
+          "version": "0.18.0",
+          "digests": {},
+          "contexts": {}
+        }
+      }
+    }
+  }
+}

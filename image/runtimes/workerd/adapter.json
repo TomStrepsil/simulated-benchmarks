@@ -1,0 +1,23 @@
+{
+  "name": "workerd",
+  "loading": "bundled",
+  "bundle": {
+    "conditions": [
+      "workerd",
+      "worker",
+      "browser"
+    ],
+    "platform": "browser",
+    "external": [
+      "node:*",
+      "cloudflare:*"
+    ],
+    "copy": [
+      "workerd.capnp"
+    ]
+  },
+  "excluded": "^(operator (new|delete)(\\[\\])?|workerd::jsg::modules::.*::findResolved)\\(.*\\)$",
+  "ignoredWarnings": [
+    "sigprocmask: unknown 'how' field -1"
+  ]
+}

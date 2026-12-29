@@ -1,0 +1,16 @@
+# The config the bundled worker runs from, with `workerd test`, which calls
+# its test handler once: copied beside the bundle, which it embeds. install.sh
+# fills in the V8 flags every V8 runtime shares, and the release's date.
+using Workerd = import "/workerd/workerd.capnp";
+
+const config :Workerd.Config = (
+  services = [ (name = "main", worker = .worker) ],
+  v8Flags = [ @V8_FLAGS@ ],
+);
+
+const worker :Workerd.Worker = (
+  modules = [ (name = "worker", esModule = embed "worker.mjs") ],
+  # The release's own date, on which nodejs_compat is the default.
+  compatibilityDate = "@COMPATIBILITY_DATE@",
+  bindings = [ (name = "SIMULATED_BENCHMARKS_REQUEST", fromEnvironment = "SIMULATED_BENCHMARKS_REQUEST") ],
+);

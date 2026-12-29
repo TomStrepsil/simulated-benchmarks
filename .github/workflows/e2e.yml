@@ -1,0 +1,138 @@
+name: E2E
+
+on:
+  push:
+    branches-ignore: [e2e/**, gh-pages]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fixture:
+    name: Push the fixture
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    outputs:
+      branch: ${{ steps.names.outputs.branch }}
+      records: ${{ steps.names.outputs.records }}
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          package-manager-cache: false
+
+      - name: Name the branches
+        id: names
+        run: |
+          prefix="e2e/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          echo "branch=$prefix/fixture" >> "$GITHUB_OUTPUT"
+          echo "records=$prefix/records" >> "$GITHUB_OUTPUT"
+
+      - name: Build the fixture's history and push it
+        run: |
+          node e2e/fixture.ts "$RUNNER_TEMP/fixture"
+          git fetch --quiet "$RUNNER_TEMP/fixture" main
+          git push --quiet origin "FETCH_HEAD:refs/heads/$BRANCH"
+        env:
+          BRANCH: ${{ steps.names.outputs.branch }}
+
+  run:
+    name: Root action on ${{ matrix.arch }} (run ${{ matrix.run }})
+    needs: fixture
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    timeout-minutes: 120
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x64, arm64]
+        run: [first, second]
+
+    steps:
+      - name: Check out the fixture
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.fixture.outputs.branch }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check out the action
+        uses: actions/checkout@v7
+        with:
+          path: action
+          persist-credentials: false
+
+      - name: Simulate the fixture's history
+        uses: ./action
+        with:
+          branch: ${{ needs.fixture.outputs.branch }}
+          records-branch: ${{ needs.fixture.outputs.records }}-${{ matrix.arch }}-${{ matrix.run }}
+          harness: bench
+          entry: index.js
+          runtimes: node bun deno quickjs spidermonkey workerd
+          arch: ${{ matrix.arch }}
+          deploy: false
+
+  verify:
+    name: Check the published points on ${{ matrix.arch }}
+    needs: [fixture, run]
+    if: always() && needs.fixture.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x64, arm64]
+    permissions:
+      contents: read
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          package-manager-cache: false
+
+      - name: Check the records of both runs on each runtime
+        run: node e2e/verify.ts "$FIXTURE" "$RECORDS-first" "$RECORDS-second"
+        env:
+          FIXTURE: ${{ needs.fixture.outputs.branch }}
+          RECORDS: ${{ needs.fixture.outputs.records }}-${{ matrix.arch }}
+
+  clean-up:
+    name: Delete the branches
+    needs: [fixture, verify]
+    if: always() && needs.fixture.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+
+    steps:
+      - name: Delete them
+        run: |
+          for branch in "$FIXTURE" "$RECORDS"-{x64,arm64}-{first,second}; do
+            gh api --method DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/$branch" || echo "$branch wasn't there"
+          done
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FIXTURE: ${{ needs.fixture.outputs.branch }}
+          RECORDS: ${{ needs.fixture.outputs.records }}

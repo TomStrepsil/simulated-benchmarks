@@ -1,0 +1,13 @@
+{
+  "name": "QuickJS",
+  "loading": "bundled",
+  "bundle": {
+    "conditions": [
+      "quickjs"
+    ],
+    "platform": "neutral",
+    "external": [
+      "qjs:*"
+    ]
+  }
+}

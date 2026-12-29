@@ -1,0 +1,5 @@
+{
+  "name": "Bun",
+  "loading": "resolved",
+  "excluded": "^((_IO_)?fgets|strtou(l|ll|q|max))(@@?GLIBC_[\\d.]+)?$"
+}

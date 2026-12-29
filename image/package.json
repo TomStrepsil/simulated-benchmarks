@@ -1,0 +1,9 @@
+{
+  "name": "simulated-benchmarks-worker",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@codspeed/core": "6.1.1",
+    "esbuild": "0.28.2"
+  }
+}

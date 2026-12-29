@@ -1,0 +1,5 @@
+{
+  "name": "Node",
+  "loading": "resolved",
+  "excluded": "^v8::internal::wasm::WasmCodeLookupCache::GetCacheEntry\\("
+}
