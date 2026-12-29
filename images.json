@@ -6,18 +6,36 @@
       "lines": {
         "22": {
           "version": "22.24.0",
-          "digests": {},
-          "contexts": {}
+          "digests": {
+            "arm64": "sha256:5881f922f382c51d32abb17d807b29175c80f973a99ff09ed3b00423400efca9",
+            "x64": "sha256:ac0a3bc3e3f8c373cc8fe8ad2c394cae3b1827a4534769a141e96d7724e26735"
+          },
+          "contexts": {
+            "arm64": "316ddd3ee5751dcac9d74c92f565728f1aa8d8ff3ff4108d3768b6260df1c250",
+            "x64": "8c7cf910912048191142e6bde193e5e4abc279ff00a951527f73ebe83e8e9ae6"
+          }
         },
         "24": {
           "version": "24.24.0",
-          "digests": {},
-          "contexts": {}
+          "digests": {
+            "arm64": "sha256:a8ab8496f34f7b6f7f48c535fe0e53ac2ac51591949c62b509b1a8dbbd373bea",
+            "x64": "sha256:748d193eed8758ece20641a87be3f6d44809477cfa7f0615a348c1aeff8755ec"
+          },
+          "contexts": {
+            "arm64": "119f5478fdb67809014a8574b9f70ca15448b2a1c554404f070698bd2f4640a2",
+            "x64": "03ced0b542d57e020fb658ea656ed1c5db5a918939e62d6f1d0daaf556c70589"
+          }
         },
         "26": {
           "version": "26.15.1",
-          "digests": {},
-          "contexts": {}
+          "digests": {
+            "arm64": "sha256:c0467f0ba38bedc7962b698400d01fc5a84c451dc06c7a10d9a1fc17f78e02d8",
+            "x64": "sha256:76580aa616fbe2d55ad421a2bd25e755c61a1c0980fc0419fc6876c349be2fdc"
+          },
+          "contexts": {
+            "arm64": "855c348c46abb45c345a7b8497218028ecf8075f2671e7a9048ee6442190951d",
+            "x64": "a49ecbc92254a651de8f859e82396e3118932955f41bcc81ebfaee34e1fe7492"
+          }
         }
       }
     },
@@ -26,8 +44,14 @@
       "lines": {
         "2": {
           "version": "2.9.9",
-          "digests": {},
-          "contexts": {}
+          "digests": {
+            "arm64": "sha256:4f65eee9fdf5d655568e996175dc2b6629ba99893392003fa15dd22fc210a2d7",
+            "x64": "sha256:ccd07787ffd52b7c8f50a93069192d8bc9f70a283e866294cc6d6e47a67c3e5a"
+          },
+          "contexts": {
+            "arm64": "145fe33ff5aaf38042b3a3a8492d5e8752832e4fb348e39841b0252f53f192fb",
+            "x64": "2844f0752888423318f336f06648498763ed2bcfe417323f8fe197b3072da532"
+          }
         }
       }
     },
@@ -36,8 +60,14 @@
       "lines": {
         "1": {
           "version": "1.5.0",
-          "digests": {},
-          "contexts": {}
+          "digests": {
+            "arm64": "sha256:81d13a5b30274099659c8f68dd53533532a1c06183737967a47d7438fef1b63c",
+            "x64": "sha256:2c0c7c10b4768bd79ab757477f0cb9c6d79373a5547884f0a4f9d7b8087e8643"
+          },
+          "contexts": {
+            "arm64": "8a59784d671b589ebf223b80821a454856a00e6ee6e25ea00e7e2c0bf708438a",
+            "x64": "5c815ba868e17ffb99bbd71074dedab8f10cd0e55860e6287dcaadad2591033b"
+          }
         }
       }
     },
@@ -46,8 +76,14 @@
       "lines": {
         "1": {
           "version": "1.20261217.1",
-          "digests": {},
-          "contexts": {}
+          "digests": {
+            "arm64": "sha256:2b4f427ce8d12902f540954c69a5bb8cf9fbc778324a30805220149379eea063",
+            "x64": "sha256:cd6f1e41ff0594d09cc2ee2fc658a95a1c475145ac84787055a3189fb5cbfa2a"
+          },
+          "contexts": {
+            "arm64": "2663a127d07534ef3cd66eb7ab78bd1939681cafb6099e20a9e15aeef56c5a9c",
+            "x64": "ab16dc2ed2857cbf74c94c8febf87f24e46d8fa5f591584476492e46858447c6"
+          }
         }
       }
     },
@@ -56,8 +92,14 @@
       "lines": {
         "162": {
           "version": "162.0",
-          "digests": {},
-          "contexts": {}
+          "digests": {
+            "arm64": "sha256:7a0be24e9c291dcc2a2631340a4fc86654d2161ae081571d81882a6af46b3e51",
+            "x64": "sha256:8063ddf5625fb684e87d1745e6b593698bf8090cb495253893c988d6c81d069b"
+          },
+          "contexts": {
+            "arm64": "2f0736e4a7ec5df69bc5216c9e4ad7b1885b19352e0bc250c420b83a56400e21",
+            "x64": "82865128411764d6510f69ac127c3f6d8f46af7d5805fbf789107f22bc0bf061"
+          }
         }
       }
     },
@@ -66,8 +108,14 @@
       "lines": {
         "0": {
           "version": "0.18.0",
-          "digests": {},
-          "contexts": {}
+          "digests": {
+            "arm64": "sha256:91eae694ee0f72317649fb12e0c0db19d50aef10c3c861559ce64d83cf4895b6",
+            "x64": "sha256:de4f6925aa79b4137b8e8280c6b308666177217b9bd8b65c525bd87871109e8a"
+          },
+          "contexts": {
+            "arm64": "02f1c19b72ee5b45c6a6e87a7cbb037d2132f2620cd6453ca7a91c4b17ab1845",
+            "x64": "54ca9e51fb8461b7f13e9c7ab114b79a8aad6ef80bebe334770f7038f31239cc"
+          }
         }
       }
     }

@@ -1,6 +1,6 @@
 {
   "name": "simulated-benchmarks",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "description": "Deterministic performance history for JavaScript packages: benchmarks simulated under valgrind at every commit, charted on GitHub Pages",
   "keywords": [
     "benchmark",
