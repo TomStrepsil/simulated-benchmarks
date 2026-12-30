@@ -1,6 +1,6 @@
 # Using the action
 
-The workflow, its inputs, the runtimes it simulates on, and what makes it start a history again. [The harness](HARNESS.md) covers writing the benchmarks.
+The workflow, its inputs, the runtimes it simulates on, and what makes it start a history again. [The harness](harness.md) covers writing the benchmarks.
 
 ## The workflow
 
@@ -83,7 +83,7 @@ The records of each key are kept in a directory of their own on the records bran
 
 To simulate every commit again without changing the key, delete the key's directory, `keys/<id>/`, from the records branch.
 
-The records are documented in [docs/POINTS.md](POINTS.md).
+The records are documented in [docs/points.md](points.md).
 
 ## The CLI
 

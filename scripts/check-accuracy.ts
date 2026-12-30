@@ -1,4 +1,4 @@
-// node scripts/check-accuracy.ts <evidence directory> [--scenarios | --bencher]: works out docs/ACCURACY.md's figures again from the raw timings and simulated costs in its release.
+// node scripts/check-accuracy.ts <evidence directory> [--scenarios | --bencher]: works out docs/accuracy.md's figures again from the raw timings and simulated costs in its release.
 // --scenarios prints every scenario instead, and --bencher checks that the timings are the ones Bencher's public project holds.
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";

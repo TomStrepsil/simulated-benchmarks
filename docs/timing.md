@@ -63,7 +63,7 @@ Treat the image as public. In December 2026 the free tier ran one job at a time,
 
 ## Read the result
 
-- **Repeat it.** Run several jobs: the [accuracy check](ACCURACY.md) used 8 for each pair. The change is real if `newer` is clear of both 1 and `second-copy` across them.
+- **Repeat it.** Run several jobs: the [accuracy check](accuracy.md) used 8 for each pair. The change is real if `newer` is clear of both 1 and `second-copy` across them.
 - **Real, and in the step's direction:** the step matters. Go by the timed size, not the simulated one.
 - **Not real:** the optimiser probably removed the difference, or it's too small for your jobs to tell.
 - **To see which**, run it again with `node --no-opt --no-maglev --always-sparkplug`, close to how it's simulated. If the change comes back, it was the optimiser.

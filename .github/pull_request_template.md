@@ -28,4 +28,4 @@ resolves #_ISSUE_ID_
 - [ ] I have performed a self-review of my own code
 - [ ] I have added tests that prove my fix is effective or that my feature works
 - [ ] New and existing unit tests pass locally with my changes
-- [ ] I have updated the guides in [`docs`](../docs), [`docs/POINTS.md`](../docs/POINTS.md) among them, where behaviour or records change, and kept [`README.md`](../README.md) to one page
+- [ ] I have updated the guides in [`docs`](../docs), [`docs/points.md`](../docs/points.md) among them, where behaviour or records change, and kept [`README.md`](../README.md) to one page

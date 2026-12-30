@@ -1,6 +1,6 @@
 # Accuracy
 
-Simulated changes checked against timed ones, in December 2026. [How far to trust a point](MEASUREMENT.md#how-far-to-trust-a-point) has what to make of it.
+Simulated changes checked against timed ones, in December 2026. [How far to trust a point](measurement.md#how-far-to-trust-a-point) has what to make of it.
 
 13 pairs of commits, from [replace-content-transformer](https://github.com/TomStrepsil/replace-content-transformer) and [regex-partial-match](https://github.com/TomStrepsil/regex-partial-match), were simulated on arm64 and timed on [Bencher](https://bencher.dev/docs/tutorial/bare-metal/)'s x64 bare metal, running the same benchmarks on the same Node 26. That gives 394 scenarios, of which 178 changed when simulated:
 

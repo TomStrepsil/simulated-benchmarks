@@ -2,7 +2,7 @@
 
 Each commit's package is packed as it would be published, installed into a copy of your benchmark harness, and run under valgrind on each runtime you choose, with its optimising compilers off. What valgrind counts doesn't depend on the machine, so a point measured today on one runner compares with one measured last month on another: a history can be backfilled over many runners at once, and nothing needs calibrating.
 
-A point is what one scenario's measured run cost at one commit, counted by valgrind to the instruction across every thread the process runs, with V8's optimising compilers off: JavaScript runs in V8's Ignition interpreter and its Sparkplug baseline compiler only, and WebAssembly in its baseline compiler, Liftoff. It repeats on every run and every runner, on all the [runtimes and lines](USAGE.md#runtimes-versions-and-architectures), exactly or to within a few instructions in a million, but for code that creates errors on the SpiderMonkey shell (below). It is a figure to compare along one history, not a prediction of how long the code takes in production.
+A point is what one scenario's measured run cost at one commit, counted by valgrind to the instruction across every thread the process runs, with V8's optimising compilers off: JavaScript runs in V8's Ignition interpreter and its Sparkplug baseline compiler only, and WebAssembly in its baseline compiler, Liftoff. It repeats on every run and every runner, on all the [runtimes and lines](usage.md#runtimes-versions-and-architectures), exactly or to within a few instructions in a million, but for code that creates errors on the SpiderMonkey shell (below). It is a figure to compare along one history, not a prediction of how long the code takes in production.
 
 **Why JIT-compiled code can repeat.** What V8 does with JavaScript, its inline caches and type feedback, follows from the code and its inputs. What makes runs differ is time and threads, and the image takes those out: the optimising compilers are off, V8 runs with `--predictable` and fixed hash and random seeds, each thread reads a clock that advances a fixed step per read, young garbage is collected on the main thread (`--minor-ms`, under Limits below), and the process starts the same way every time, in a container of its own, with a process id of the same length. On arm64, valgrind emulates the processor's atomic loops rather than running them on the host, where an interrupt makes them loop again. CI simulates the same scenarios many times over on every image, on arm64 and x64, and fails if a cost differs by one instruction ([`test/repeats.test.ts`](../test/repeats.test.ts)).
 
@@ -14,7 +14,7 @@ A point is what one scenario's measured run cost at one commit, counted by valgr
 - **The SpiderMonkey shell** runs without Ion, its optimising compiler, and without helper threads: code runs in its interpreters and baseline compiler. As in Firefox, it doesn't record the stack each promise was made on, which Firefox does only while debugging. Creating an error does record its stack, at a cost that depends on where memory lands, so a scenario that makes many errors can differ between machines: by up to 1.3% in one that makes 200.
 - **QuickJS** has only an interpreter, so runs as it is.
 
-The harness, its build and each commit's install are the same for every runtime. Node, Deno and Bun resolve `node_modules` with their own export conditions and run TypeScript as it is; the others run a bundle made at each commit (see [Runtimes, versions and architectures](USAGE.md#runtimes-versions-and-architectures)).
+The harness, its build and each commit's install are the same for every runtime. Node, Deno and Bun resolve `node_modules` with their own export conditions and run TypeScript as it is; the others run a bundle made at each commit (see [Runtimes, versions and architectures](usage.md#runtimes-versions-and-architectures)).
 
 **Instructions and cycles.** Instructions are an exact count. Cycles are an estimate from a simulated cache model, valgrind-codspeed's, not a measurement of real hardware.
 
@@ -59,4 +59,4 @@ A wall-clock tool such as Bencher times your code as it really runs. Neither is 
 | Repeats | Exactly, or to within a few in a million | To about 1.5% here, over 8 jobs of 4 minutes |
 | Compares across machines | Yes, on one architecture | Only on the same hardware |
 
-Use this to find the commit, then [time that commit and the one before it](TIMING.md) to decide whether it matters. [Accuracy](ACCURACY.md) has the evidence and its limits.
+Use this to find the commit, then [time that commit and the one before it](timing.md) to decide whether it matters. [Accuracy](accuracy.md) has the evidence and its limits.
