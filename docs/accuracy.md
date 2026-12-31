@@ -16,7 +16,7 @@ Timed size is the median share of the simulated change that was timed, as logs, 
 - **With V8's optimising compilers off, as in simulation**, timing checks the simulation itself. It confirmed 158 of the 178, contradicted none, and gave about the same sizes on another architecture.
 - **With them on, as in production**, direction holds and size doesn't: one change went the other way, of under 5%, and most shrank.
 - **Small changes depend on the package.** With the compilers on, 34 of 35 changes of 5% to 15% were confirmed in regex-partial-match, and 2 of 11 in replace-content-transformer.
-- **It misses what only optimised code does.** Of 216 scenarios simulated as unchanged, 12 did change with the compilers on. Eight were in [one commit](https://github.com/TomStrepsil/regex-partial-match/commit/d785b9e), 3% to 7% slower, and at most 0.9% with them off.
+- **It misses what only optimised code does.** Of 216 scenarios simulated as unchanged, 12 did change with the compilers on. Eight were in [one commit](https://github.com/TomStrepsil/regex-partial-match/commit/d785b9e), 3% to 7% slower, and at most 0.9% with them off ([four of them on Bencher](https://bencher.dev/perf/simulated-benchmarks?branches=01a2c259-667c-7258-b0fe-aab131f7a579&testbeds=01a29dc3-8d40-723c-986a-c3362af135bd&benchmarks=01a2c255-7a25-743e-be6e-fe6c8befc52b,01a2c255-7a25-743e-be6e-fe6f561f1f1c,01a2c255-7a25-743e-be6e-fe72de1f249e,01a2c255-7a26-7100-9729-fec15b355c25&measures=01a29dc4-296f-779f-b928-a5bd10c7c64b&start_time=1798545600000&end_time=1798588800000), where 1.05 is 5% slower).
 
 ## Method
 
@@ -34,7 +34,7 @@ tar xzf accuracy-2026-12.tar.gz
 node scripts/check-accuracy.ts accuracy-2026-12
 ```
 
-Add `--bencher` to check the timings against the reports in Bencher's [public project](https://bencher.dev/perf/simulated-benchmarks) too.
+Add `--bencher` to check the timings against [Bencher's public reports](https://api.bencher.dev/v0/projects/simulated-benchmarks/reports) too.
 
 ## Limits
 
