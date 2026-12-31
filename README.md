@@ -62,14 +62,15 @@ The page appears at `https://<owner>.github.io/<repository>/performance/`. A lon
 
 ## How far to trust a point
 
-A step in the history means the work your code does changed, not that users will notice. Benchmarks run unoptimised, and the optimising compilers used in production often remove the difference. Timed on bare metal in production's optimised code, all 13 simulated changes over 15% were real, but only 7 of 44 smaller ones.
+A step in the history means the work your code does changed, not that users will notice. Benchmarks run unoptimised, and the optimising compilers used in production often shrink or remove the difference. Timed on bare metal in production's optimised code, [66 of 67 simulated changes over 15% were real, and 56 of 111 smaller ones](docs/accuracy.md). A slowdown that only optimised code has won't show at all.
 
-So use a step to find the commit, then time that commit and the one before it to decide whether it matters. [More on trusting a point](docs/MEASUREMENT.md#how-far-to-trust-a-point).
+So use a step to find the commit, then [time that commit and the one before it](docs/timing.md) to decide whether it matters. [More on trusting a point](docs/measurement.md#how-far-to-trust-a-point).
 
 ## Documentation
 
-- [Using the action](docs/USAGE.md): inputs, runtimes and versions, rebuilds, the CLI
-- [The harness](docs/HARNESS.md): writing benchmarks, and following a package as its exports change
-- [What a point measures](docs/MEASUREMENT.md): why costs repeat, and what they leave out
-- [Accuracy](docs/ACCURACY.md): simulated changes checked against timed ones
-- [Records](docs/POINTS.md) and [glossary](docs/GLOSSARY.md)
+- [Using the action](docs/usage.md): inputs, runtimes and versions, rebuilds, the CLI
+- [The harness](docs/harness.md): writing benchmarks, and following a package as its exports change
+- [What a point measures](docs/measurement.md): why costs repeat, and what they leave out
+- [Timing a step](docs/timing.md): checking whether it matters, on Bencher or your own machine
+- [Accuracy](docs/accuracy.md): simulated changes checked against timed ones, with the evidence to check it yourself
+- [Records](docs/points.md) and [glossary](docs/glossary.md)
